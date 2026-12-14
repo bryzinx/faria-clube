@@ -361,6 +361,11 @@ body{background-image:radial-gradient(640px 420px at 88% -4%,rgba(167,139,250,.3
   .cat-chip.on{background:var(--glass-strong);border-color:var(--lilac-deep)}
 }
 .icon-opt.on::after{background:var(--lilac-deep) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4.5 12.5 5 5L19.5 7'/%3E%3C/svg%3E") center/13px no-repeat}
+#icon-grid .blob,.story-blob,.mini-blob,.item-ico{background:transparent!important}
+#icon-grid .blob img,.story-blob img,.mini-blob img,.item-ico img{width:100%;height:100%}
+.duck-ico{display:block;width:100%;height:100%;background-image:url("icons-sprite.webp");background-size:1000% 1100%;background-repeat:no-repeat}
+.chip .duck-ico,.tpl-name .duck-ico{width:20px;height:20px;display:inline-block;vertical-align:-5px;margin-right:3px}
+.f-ico .duck-ico{width:46px;height:46px}
 </style>
 </head>
 <body>
@@ -924,8 +929,15 @@ const DRAWN_ICONS = [
   ["oculos", "óculos", "ver objeto estilo"],
   ["guarda-chuva", "guarda-chuva", "chuva objeto"],
 ].map(([id, name, kw]) => ({ key: "svg:" + id, name, kw, drawn: id }));
+const ICON_SPRITE_KEYS = ["01-filme.png", "02-serie.png", "03-livro.png", "04-musica.png", "05-saudade.png", "06-trabalho.png", "07-cansaco.png", "08-frustracao.png", "09-termino.png", "10-discussao.png", "11-reprovacao.png", "12-pet.png", "13-cebola.png", "14-dor.png", "cerebro", "felicidade", "aliancas", "bebe", "formatura", "despedida", "carta", "estrela", "abraco", "presente", "por-do-sol", "lua", "coracao", "fogo", "praia", "comida", "viagem", "dinheiro", "escola", "esporte", "jogo", "familia", "amor", "festa", "chuva", "nuvem", "sol", "cafe", "pizza", "sorvete", "bolo", "flor", "gato", "cachorro", "borboleta", "arco-iris", "celular", "camera", "fone", "violao", "carro", "casa", "chave", "relogio", "sono", "chorando", "surpresa", "vergonha", "pensando", "ok", "joinha", "maos-juntas", "forca", "beijo", "olhos", "brilho", "sorte", "medalha", "mar", "montanha", "inverno", "aniversario", "curativo", "claque", "tv-antiga", "raio", "bicicleta", "balao", "foguete", "pipoca", "microfone", "lugar", "lapis", "paleta", "urso", "compartilhar", "livro-aberto", "musica", "check-circulo", "raiva", "suco", "chocolate", "maca", "mala", "onibus", "barco", "mochila", "computador", "dado", "arvore", "peixe", "passaro", "lampada", "oculos", "guarda-chuva"];
+const ICON_SPRITE_INDEX = Object.fromEntries(ICON_SPRITE_KEYS.map((k,i)=>[k,i]));
+function spriteSpan(fileKey, cls) {
+  const i = ICON_SPRITE_INDEX[fileKey] ?? ICON_SPRITE_INDEX["coracao"];
+  const col = i % 10, row = Math.floor(i / 10);
+  return `<span class="duck-ico ${cls||""}" style="background-position:${col*100/9}% ${row*100/10}%" aria-hidden="true"></span>`;
+}
 function drawnSVG(id) {
-  return `<svg class="drawn-ico" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${DRAWN[id] || DRAWN.coracao}</svg>`;
+  return spriteSpan(id, "drawn-ico");
 }
 const ALL_ICONS = IMG_ICONS.concat(DRAWN_ICONS);
 const ICON_CATS = {"Sentimentos": ["cerebro", "felicidade", "chorando", "surpresa", "vergonha", "pensando", "raiva", "olhos", "ok", "joinha", "fogo", "img:05-saudade.png", "img:08-frustracao.png"], "Vida e rotina": ["sono", "casa", "dinheiro", "forca", "curativo", "sol", "lua", "nuvem", "chuva", "inverno", "img:07-cansaco.png", "img:14-dor.png"], "Amor e família": ["coracao", "amor", "aliancas", "bebe", "familia", "abraco", "beijo", "carta", "despedida", "maos-juntas", "img:09-termino.png", "img:10-discussao.png"], "Comida": ["comida", "pizza", "sorvete", "bolo", "suco", "chocolate", "maca", "cafe", "img:13-cebola.png"], "Viagem e lugares": ["viagem", "praia", "mala", "onibus", "barco", "carro", "bicicleta", "lugar", "foguete", "por-do-sol", "arco-iris"], "Escola e trabalho": ["escola", "formatura", "livro-aberto", "lapis", "mochila", "computador", "paleta", "img:03-livro.png", "img:06-trabalho.png", "img:11-reprovacao.png"], "Diversão": ["jogo", "claque", "musica", "violao", "fone", "microfone", "pipoca", "dado", "tv-antiga", "esporte", "img:01-filme.png", "img:02-serie.png", "img:04-musica.png"], "Natureza e animais": ["gato", "cachorro", "borboleta", "flor", "arvore", "peixe", "passaro", "mar", "montanha", "urso", "img:12-pet.png"], "Objetos e tecnologia": ["celular", "camera", "lampada", "oculos", "guarda-chuva", "raio", "chave", "relogio", "compartilhar"], "Festa e celebração": ["festa", "presente", "aniversario", "balao", "brilho", "sorte", "medalha", "estrela", "check-circulo"]};
@@ -944,9 +956,9 @@ const iconName = key => {
 };
 function iconInner(key) {
   if (!key) return drawnSVG("coracao");
-  if (key.startsWith("img:")) return `<img src="${esc(key.slice(4))}" alt="">`;
+  if (key.startsWith("img:")) return spriteSpan(key.slice(4).replace("assets/icons/",""));
   if (key.startsWith("custom:")) return `<img src="${key.slice(7)}" alt="">`;
-  if (key.startsWith("svg:")) return drawnSVG(key.slice(4));
+  if (key.startsWith("svg:")) return spriteSpan(key.slice(4));
   return drawnSVG("coracao");
 }
 /* Rascunhos/salvos antigos (com icone emoji) viram o desenho equivalente */
@@ -1664,25 +1676,26 @@ async function renderPNG() {
     let x = x0;
 
     if (state.showIcons) {
-      ctx.fillStyle = state.blob;
-      ctx.beginPath();
-      ctx.ellipse(x + iconSize / 2, cy, iconSize / 2, iconSize / 2 * 0.94, -0.12, 0, Math.PI * 2);
-      ctx.fill();
       if (it.icon) {
-        const src = it.icon.startsWith("svg:")
-          ? "data:image/svg+xml;charset=utf-8," + encodeURIComponent(drawnSVG(it.icon.slice(4)).replace("<svg", '<svg width="256" height="256" '))
-          : it.icon.startsWith("img:") ? it.icon.slice(4) : it.icon.slice(7);
-        const im = await loadImg(src);
-        if (im) {
-          if (isCustom(it.icon)) {
+        if (isCustom(it.icon)) {
+          const im = await loadImg(it.icon.slice(7));
+          if (im) {
             ctx.save();
             rr(ctx, x + 3, cy - iconSize / 2 + 3, iconSize - 6, iconSize - 6, iconSize * 0.34);
             ctx.clip();
             ctx.drawImage(im, x + 3, cy - iconSize / 2 + 3, iconSize - 6, iconSize - 6);
             ctx.restore();
-          } else {
-            const s = iconSize * 0.92;
-            ctx.drawImage(im, x + (iconSize - s) / 2, cy - s / 2, s, s);
+          }
+        } else {
+          const fileKey = it.icon.startsWith("svg:") ? it.icon.slice(4)
+            : it.icon.startsWith("img:") ? it.icon.slice(4).replace("assets/icons/","") : "coracao";
+          const idx = ICON_SPRITE_INDEX[fileKey] ?? ICON_SPRITE_INDEX["coracao"];
+          const sprite = await loadImg("icons-sprite.webp");
+          if (sprite) {
+            const cell = sprite.width / 10;
+            const s = iconSize * 0.98;
+            ctx.drawImage(sprite, (idx % 10) * cell, Math.floor(idx / 10) * cell, cell, cell,
+              x + (iconSize - s) / 2, cy - s / 2, s, s);
           }
         }
       }
